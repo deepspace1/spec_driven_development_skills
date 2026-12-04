@@ -1,0 +1,35 @@
+name: Validate Skills
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Skills & Tooling
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate skills
+        run: python3 scripts/validate_skills.py
+
+      - name: Check packaging dry-run
+        run: python3 scripts/package_skills.py --dry-run
+
+      - name: Check installer syntax
+        run: bash -n install.sh

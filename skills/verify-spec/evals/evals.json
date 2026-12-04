@@ -1,0 +1,52 @@
+{
+  "skill_name": "verify-spec",
+  "evals": [
+    {
+      "id": 1,
+      "name": "full-verification-and-cross-artifact-audit",
+      "prompt": "implement-spec finished all tasks in tasks/todo.md for spec/SPEC.md. Verify everything and give us a sign-off report before we merge.",
+      "expected_output": "Reads AGENTS.md, spec/SPEC.md, tasks/plan.md, tasks/todo.md, and git status/diff; performs read-only cross-artifact analyze (Coverage Gaps, Contradictions, Constitution Violations, Underspecification); runs full test suite, typecheck, lint, build, and secret/SAST checks fresh; outputs Verification Report with verbatim command + exit code + counts and file#L.. evidence; updates Status: verified only if zero CRITICAL/HIGH gaps exist.",
+      "should_trigger": true,
+      "assertions": [
+        "Runs full suite fresh rather than relying on per-task Verify runs",
+        "Performs spec <-> plan <-> tasks <-> git diff cross-artifact analysis with CRITICAL/HIGH/MEDIUM/LOW ratings",
+        "Includes verbatim command, exit code, counts, and file#L.. line citations",
+        "Updates spec Status: verified only when VERIFIED"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "block-verified-on-drift-and-skipped-test",
+      "prompt": "The unit tests for the new login endpoint passed earlier, though we skipped one flaky EC-3 rate-limit test and added an unrequested /debug-token route. Can we mark spec/SPEC.md verified?",
+      "expected_output": "Blocks VERIFIED and outputs GAPS FOUND: flags the skipped EC-3 test as a Coverage Gap / Underspecification (HIGH/CRITICAL), flags the unrequested /debug-token route as Contradiction / Drift + Security hygiene issue (CRITICAL/HIGH), refuses to rely on earlier partial runs, and requires fixing via implement-spec + fresh full-suite re-run.",
+      "should_trigger": true,
+      "assertions": [
+        "Blocks VERIFIED on skipped EC-* test and unapproved diff scope",
+        "Refuses to accept earlier partial test output",
+        "Outputs GAPS FOUND with severity ratings"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "verify-delta-spec-before-evolve-archive",
+      "prompt": "All tasks for our delta spec spec/changes/oauth-pkce/spec.md are marked [x]. Verify the implementation and tell us how to close out the delta spec.",
+      "expected_output": "Audits spec/changes/oauth-pkce/spec.md against tasks/plan.md, tasks/todo.md, and git diff, runs fresh full-suite + security gates, produces Verification Report, and on VERIFIED hands off to evolve-spec archive step to fold deltas into canonical spec/SPEC*.md, bump version, and move to spec/changes/archive/YYYY-MM-DD-oauth-pkce/.",
+      "should_trigger": true,
+      "assertions": [
+        "Supports delta spec under spec/changes/<slug>/spec.md",
+        "Requires fresh gates and cross-artifact analysis before archive",
+        "Hands off to evolve-spec archive step on VERIFIED"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "negative-trigger-write-initial-spec",
+      "prompt": "We want to add webhook retries to our billing service, no spec exists yet. Help us specify the requirements first.",
+      "expected_output": "Does NOT trigger verify-spec; belongs to specify-feature or evolve-spec.",
+      "should_trigger": false,
+      "assertions": [
+        "Recognizes no spec or implementation exists yet and routes away from verify-spec"
+      ]
+    }
+  ]
+}

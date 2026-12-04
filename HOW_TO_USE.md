@@ -1,56 +1,73 @@
-# How to Use These Skills (Quick Guide)
+# How to Use (Prompt Cheat Sheet)
 
-## 1. Install Once (Use in Any Project)
+Copy and paste these prompts into your AI coding chat in order. For installation and architecture details, see [README.md](./README.md) or browse the full [User Login Walkthrough](./examples/user-login-walkthrough/).
 
-```bash
-./install.sh --antigravity   # For Antigravity (all projects)
-# or ./install.sh --claude   # For Claude Code (all projects)
-# or ./install.sh --both     # For both
+---
+
+## Step 0 — Once Per Repository (`create-agents-md`)
+
+```text
+Use create-agents-md to set up AGENTS.md for this repository.
 ```
 
----
-
-## 2. How to Build Any Project
-
-### Once at the start of a new project
-> **You:** `Use create-agents-md to create AGENTS.md for this project.`
-
-AI checks your repo (or asks your stack), creates `AGENTS.md` with your commands & rules, and waits for your okay.
-
-### For every feature (Repeat this loop)
-
-1. **Specify** — *"What are we building + edge cases?"*
-   > **You:** `Use write-feature-spec for <feature>.`
-   - AI creates `spec/SPEC.md` and **stops**. Review it and reply `approved` (or ask for edits).
-
-2. **Plan & Tasks** — *"How will we build it?"*
-   > **You:** `Approved. Run plan-and-break-tasks.`
-   - AI creates `tasks/plan.md` and `tasks/todo.md` and **stops**. Review it and reply `approved`.
-
-3. **Implement + Test** — *"Build it step-by-step."*
-   > **You:** `Approved. Run implement-from-spec.`
-   - AI builds each task in order and writes tests for happy paths + every edge case.
-
-4. **Verify** — *"Prove everything works."*
-   > **You:** `Run verify-spec-done.`
-   - AI runs all tests, typecheck, lint, and build, and shows a pass/fail table for every requirement.
+- **What happens:** The agent inspects your repo, lists `ASSUMPTIONS I'M MAKING`, writes a lean `AGENTS.md` (commands, structure, boundaries), and pauses for your review.
+- **Reply:** `Approved` (or correct any wrong command/boundary).
 
 ---
 
-## 3. Quick Example: Building "Login"
+## Step 1 — Specify Before Coding (`specify-feature`)
 
-1. **You:** `Use write-feature-spec to plan user login.`
-   - **AI:** Lists assumptions (e.g., session cookies, PostgreSQL), asks 2–3 quick questions, saves `spec/SPEC.md` (with edge cases like wrong password, rate limit, double submit), and **stops**.
-2. **You:** `Approved. Now run plan-and-break-tasks.`
-   - **AI:** Maps exact files, API errors (`400/401/429`), and test cases into `tasks/plan.md` + `tasks/todo.md`, and **stops**.
-3. **You:** `Approved. Run implement-from-spec.`
-   - **AI:** Builds `T-1`, `T-2`, `T-3` one by one with unit + integration tests for every edge case.
-4. **You:** `Run verify-spec-done.`
-   - **AI:** Runs the full test suite, lint, and build fresh and confirms all acceptance criteria pass.
+```text
+Use specify-feature to spec <feature name or short goal>.
+```
+
+- **What happens:** Checks scope (creates `spec/capability-map.md` if multi-module), asks up to 5 clarifying questions, writes `spec/SPEC.md` with EARS requirements (`REQ-*`, `AC-*`, `EC-*`) and `Out of Scope`, then **HARD STOPs**.
+- **Reply:** Answer any questions, review `spec/SPEC.md`, then reply `Approved`.
 
 ---
 
-## 4. Changing an Existing Feature Later?
-> **You:** `Use write-feature-spec to add Google OAuth to login.`
+## Step 2 — Design & Shard Into Tasks (`design-and-tasks`)
 
-AI creates a small delta spec (`spec/SPEC-google-oauth.md`), then you follow the same **Plan -> Implement -> Verify** steps.
+```text
+Approved. Run design-and-tasks.
+```
+
+- **What happens:** Reads the approved spec, writes `tasks/plan.md` (contracts, dependency graph, traceability matrix) and `tasks/todo.md` (atomic tasks `T001`, `T002`... of 5 files or fewer), then **HARD STOPs**.
+- **Reply:** Review the plan and task list, then reply `Approved`.
+
+---
+
+## Step 3 — Implement Slice by Slice (`implement-spec`)
+
+```text
+Approved. Run implement-spec.
+```
+
+- **What happens:** Executes one task at a time in Red-Green-Refactor TDD order, testing happy paths and every `EC-*`. Stops if code uncovers a spec contradiction instead of silently drifting.
+- **Tip (resuming or single task):** `Use implement-spec to complete T003 from tasks/todo.md.`
+
+---
+
+## Step 4 — Verify Before Shipping (`verify-spec`)
+
+```text
+Run verify-spec.
+```
+
+- **What happens:** Runs a read-only cross-artifact audit (`spec <-> plan <-> tasks <-> git diff`) plus fresh tests, typecheck, lint, build, and secret scan, then outputs a `VERIFIED` or `BLOCKED` report.
+
+---
+
+## Changing a Shipped Feature Later (`evolve-spec`)
+
+```text
+Use evolve-spec to <describe the change to an existing feature>.
+```
+
+- **What happens:** Creates `spec/changes/<change-slug>/proposal.md` and a delta `spec.md` (`ADDED` / `MODIFIED` / `REMOVED Requirements`), then flows through **Step 2 (`design-and-tasks`) -> Step 3 (`implement-spec`) -> Step 4 (`verify-spec`)** and archives the delta back into canonical `spec/SPEC*.md`.
+
+---
+
+## When to Skip the Full Pipeline
+
+For trivial 1–2 file typo fixes or obvious single-line bugfixes with no contract or behavior change, skip the full SDD ceremony and fix directly with a targeted test.
