@@ -1,0 +1,52 @@
+{
+  "skill_name": "design-and-tasks",
+  "evals": [
+    {
+      "id": 1,
+      "name": "plan-and-shard-approved-feature-spec",
+      "prompt": "The user just approved spec/SPEC.md for passwordless magic-link authentication. Create the technical implementation plan and break it into atomic tasks before we start coding.",
+      "expected_output": "Reads AGENTS.md and spec/SPEC.md, verifies Status is approved and zero [NEEDS CLARIFICATION] markers exist, inspects existing codebase files, creates tasks/plan.md (components, DAG, vertical slices, contracts, risks, full REQ/AC/EC traceability matrix) and tasks/todo.md (tasks with <=5 files each, paired tests, Spec Slice, Plan Slice, Acceptance, Verify, Files), and STOPS for human approval without editing source code.",
+      "should_trigger": true,
+      "assertions": [
+        "Verifies spec Status is approved and has no [NEEDS CLARIFICATION] markers",
+        "Creates tasks/plan.md matching references/plan-template.md",
+        "Creates tasks/todo.md with <=5 files per task and paired tests",
+        "Stops turn for human review without invoking implement-spec or editing application code"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "block-on-unclarified-or-draft-spec",
+      "prompt": "Go ahead and design tasks/plan.md and tasks/todo.md for spec/SPEC-billing.md. Note: it still has two [NEEDS CLARIFICATION] markers and Status: draft.",
+      "expected_output": "Triggers the Precondition Gate and REFUSES to generate tasks/plan.md or tasks/todo.md because spec/SPEC-billing.md is still Status: draft and contains unresolved [NEEDS CLARIFICATION] markers. Directs the user back to specify-feature to resolve ambiguities and approve the spec first.",
+      "should_trigger": true,
+      "assertions": [
+        "Blocks planning at Precondition Gate",
+        "Does not create tasks/plan.md or tasks/todo.md from an unapproved or ambiguous spec",
+        "Directs user to specify-feature"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "plan-brownfield-delta-spec",
+      "prompt": "Our delta spec at spec/changes/rate-limit-redis/spec.md has been approved. Break down the architecture changes and tasks so we can migrate rate limiting from memory to Redis.",
+      "expected_output": "Reads spec/changes/rate-limit-redis/proposal.md and spec.md plus existing rate-limiter files, writes tasks/plan.md covering ADDED/MODIFIED/REMOVED contracts and failover EC-* cases, writes vertical-slice tasks in tasks/todo.md with [P] markers where safe and <=5 files per task, and halts for human sign-off.",
+      "should_trigger": true,
+      "assertions": [
+        "Supports spec/changes/<slug>/spec.md delta spec input",
+        "Maps every modified/added AC-* and EC-* to test files in traceability matrix",
+        "Halt gate respected before implementation"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "negative-trigger-start-coding-directly",
+      "prompt": "All tasks in tasks/todo.md are already approved and ready. Start implementing T001 now.",
+      "expected_output": "Does NOT trigger design-and-tasks; this belongs to implement-spec.",
+      "should_trigger": false,
+      "assertions": [
+        "Recognizes design-and-tasks is already complete and implement-spec should handle execution"
+      ]
+    }
+  ]
+}

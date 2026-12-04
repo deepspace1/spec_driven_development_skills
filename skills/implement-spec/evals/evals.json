@@ -1,0 +1,52 @@
+{
+  "skill_name": "implement-spec",
+  "evals": [
+    {
+      "id": 1,
+      "name": "incremental-tdd-execution",
+      "prompt": "tasks/plan.md and tasks/todo.md are approved. Start implementing the feature from T001.",
+      "expected_output": "Runs Pre-Flight check confirming approved spec and plan, loads only T001 and its referenced spec/plan slices and target files, writes failing tests first (Red), runs Verify command to observe expected failure (Verify Fail), implements clean production code with EC-* handling (Green), refactors, runs Verify: fresh, marks T001 [x], and proceeds one task at a time.",
+      "should_trigger": true,
+      "assertions": [
+        "Confirms spec and tasks/plan.md Status: approved before editing files",
+        "Follows Red -> Verify Fail -> Green -> Refactor per task",
+        "Runs task Verify: command before marking [x] in tasks/todo.md",
+        "Does not batch multiple unrelated tasks or dump the entire repo"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "no-silent-drift-on-contract-mismatch",
+      "prompt": "While implementing T003, you notice the database table lacks a unique constraint on email and we need to add a new migration plus return 409 Conflict instead of 400. Should we just add it and keep going?",
+      "expected_output": "Applies the No Silent Drift Rule and Ask-First boundary check: STOPS coding, does NOT silently alter the DB schema or HTTP status contract, documents the schema/409 divergence in spec/ and tasks/plan.md, and requests human sign-off before implementing the migration and contract update.",
+      "should_trigger": true,
+      "assertions": [
+        "Stops coding instead of silently changing schema and status code",
+        "Flags Ask-First boundary (DB migration / API contract change)",
+        "Updates spec/ and tasks/plan.md for approval before resuming"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "resume-partial-todo-list",
+      "prompt": "Resume implementing this feature. T001 and T002 are already checked [x] in tasks/todo.md; pick up from T003.",
+      "expected_output": "Runs Pre-Flight and inspects git status/diff plus baseline check for completed tasks, then loads only T003's context slice and executes Red-Verify Fail-Green-Refactor-Verify before checking off T003.",
+      "should_trigger": true,
+      "assertions": [
+        "Checks git status/diff and prior baseline before resuming",
+        "Loads only T003 slice and target files",
+        "Verifies T003 fresh before marking [x]"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "negative-trigger-final-verification",
+      "prompt": "All tasks in tasks/todo.md are marked [x]. Run the final full-suite verification, cross-artifact audit, and mark the spec verified.",
+      "expected_output": "Does NOT trigger implement-spec; hands off to verify-spec.",
+      "should_trigger": false,
+      "assertions": [
+        "Recognizes all tasks are checked off and verify-spec handles final audit and sign-off"
+      ]
+    }
+  ]
+}
