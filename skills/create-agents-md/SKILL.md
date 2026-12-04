@@ -1,115 +1,130 @@
 ---
 name: create-agents-md
 description: >-
-  Creates or updates the project's main AGENTS.md file before any feature work begins. Use when
-  starting a brand-new repository, onboarding an existing codebase for AI-assisted coding, or
-  when commands, project structure, code style, testing strategy, or agent boundaries are missing
-  or outdated. Use when the user asks to create AGENTS.md, set up project AI rules, or establish
-  the Spec-Driven Development workflow for a repository.
+  Creates or updates a lean root AGENTS.md project memory file and optional
+  .specify/constitution.md architectural invariants before feature work begins.
+  Use when starting a new repository, onboarding an existing codebase for
+  AI-assisted coding, setting up Spec-Driven Development rules, or when
+  build/test commands, module boundaries, or codebase landmines are missing or
+  stale. Do NOT use for specifying a single feature (use specify-feature) or
+  writing generic coding advice.
+license: MIT
+compatibility: >-
+  Designed for Antigravity, Claude Code, Cursor, Codex, and Gemini CLI
+  (AgentSkills.io standard)
+metadata:
+  author: "Harsh Kumar"
+  version: "1.0.0"
+  category: "spec-driven-development"
 ---
 
 # Create Project AGENTS.md
 
 ## Overview
 
-Write a concise, project-specific `AGENTS.md` at the repository root before building features. `AGENTS.md` is the permanent project constitution shared across every AI session — it tells the agent how this repository works, what commands actually run, what style to follow, and where the hard boundaries are. Code without project guardrails drifts across features.
+Write a concise, high-signal `AGENTS.md` at the repository root before building features. `AGENTS.md` is the permanent project memory shared across every AI session — it records exact verified commands, non-obvious module boundaries, known codebase landmines, and the Spec-Driven Development gate. Bloated instruction files cause context rot (higher token overhead and lower pass rates), so keep `AGENTS.md` under 150 lines and never duplicate rules a linter already enforces.
+
+When a project has strict security, tenant-isolation, or architectural non-negotiables, pair `AGENTS.md` with `.specify/constitution.md` containing falsifiable invariants (`INV-*`).
 
 ## When to Use
 
-- Starting a brand-new project from scratch
-- Opening an existing repository that has no `AGENTS.md`
-- Adding new tooling (test runner, linter, database migrations) that changes project commands
-- Noticing the AI repeatedly violating project patterns, wrong folder paths, or skipping specs
+- Starting a brand-new repository from scratch
+- Onboarding an existing repository that lacks a root `AGENTS.md`
+- Changing build, test, lint, migration, or dev tooling commands
+- Seeing agents repeatedly break project conventions, import boundaries, or skip specs
+- Establishing falsifiable architectural/security invariants in `.specify/constitution.md`
 
-**When NOT to use:** Inside a single feature task that only needs a feature spec (use `write-feature-spec` instead), or for generic programming advice agents already know.
+**When NOT to use:** Specifying a feature (use `specify-feature`), evolving a shipped feature (use `evolve-spec`), documenting generic coding best practices agents already know, or writing deep architecture essays (put those in `docs/ARCHITECTURE.md`).
 
 ## The Gated Workflow
 
+```text
+INSPECT REPO ──→ SURFACE ASSUMPTIONS ──→ DRAFT AGENTS.md (+ CONSTITUTION) ──→ HARD STOP: HUMAN REVIEW
 ```
-INSPECT REPO ──→ SURFACE ASSUMPTIONS ──→ DRAFT AGENTS.md ──→ HUMAN REVIEW
-```
 
-Do not guess commands or architecture silently. Inspect first, surface assumptions, write a lean `AGENTS.md`, and pause for confirmation.
+Do not guess commands, directories, or architecture silently. Inspect first, surface assumptions, draft lean artifacts, and stop for human review.
 
-### Step 1: Inspect the Repository
+### Step 1: Inspect the Repository (Read-Only)
 
-Scan the repository before asking questions:
-
-1. Check for existing `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, or `.agents/` files.
-2. Read package/build manifests (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `Makefile`, `docker-compose.yml`).
+1. Check for existing `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, and `.specify/constitution.md`.
+2. Read build/package manifests (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `Makefile`, `docker-compose.yml`, workspace configs).
 3. Inspect top-level folders (`src/`, `app/`, `tests/`, `e2e/`, `spec/`, `tasks/`).
-4. Check linter/formatter configs (`.eslintrc*`, `biome.json`, `ruff.toml`, `prettier*`). Never duplicate rules in `AGENTS.md` that a linter already enforces deterministically.
+4. Inspect linter/formatter configs (`.eslintrc*`, `biome.json`, `ruff.toml`, `.prettierrc*`). **Rule:** anything enforced deterministically by a linter/formatter stays out of `AGENTS.md`.
+5. Check monorepo layout: default to **one root `AGENTS.md`**. Only add nested `<package>/AGENTS.md` if a sub-package uses a distinct language, runtime, or test runner.
 
 ### Step 2: Surface Assumptions Immediately
 
-Before writing `AGENTS.md`, list what you inferred or are assuming so the human can correct anything wrong upfront:
+Before writing any file, output what you detected or are assuming so the human can correct mistakes upfront:
 
 ```text
 ASSUMPTIONS I'M MAKING:
-1. Stack: <detected or proposed stack>
-2. Commands: Build `<cmd>`, Test `<cmd>`, Lint `<cmd>`, Dev `<cmd>`
-3. Spec & Task locations: `spec/` for specs (`SPEC.md`, `SPEC-*.md`) and `tasks/` for plans/todos (`tasks/plan.md`, `tasks/todo.md`)
-4. Mandatory workflow: `write-feature-spec` -> `plan-and-break-tasks` -> `implement-from-spec` -> `verify-spec-done`
-→ Correct me now or I'll proceed with these.
+1. Stack: <detected or proposed languages/frameworks/DB/test runner>
+2. Commands: Install `<cmd>`, Dev `<cmd>`, Build `<cmd>`, Test `<cmd>`, Single Test `<cmd>`, Lint `<cmd>`, Types `<cmd>`
+3. Spec & Task locations: `spec/` (`SPEC*.md`, `capability-map.md`, `changes/`) and `tasks/` (`plan.md`, `todo.md`)
+4. SDD workflow: `create-agents-md` -> `specify-feature` -> `design-and-tasks` -> `implement-spec` -> `verify-spec` (plus `evolve-spec` for brownfield changes; trivial 1-2 file fixes fast-path)
+5. Constitution: <not needed | create `.specify/constitution.md` for INV-*>
+-> Correct me now or I'll proceed with these.
 ```
 
-If the repository is empty, ask 3–5 concise questions covering objective, tech stack, package manager, and hard boundaries before proceeding.
+If the repository is empty, ask 3–5 concise questions covering project objective, tech stack, package manager, and non-negotiable boundaries before drafting.
 
-### Step 3: Write `AGENTS.md` Covering Six Core Areas
+### Step 3: Write Lean `AGENTS.md` and Optional Constitution
 
-Use [agents-md-template.md](./references/agents-md-template.md) and cover these six areas cleanly (keep the entire file under ~150 lines):
+Use [agents-md-template.md](./references/agents-md-template.md) and keep `AGENTS.md` **under 150 lines**. Focus strictly on non-obvious, high-leverage facts:
 
-1. **Objective** — What this project is, who it serves, and the core workflow rule (`write-feature-spec` -> `plan-and-break-tasks` -> `implement-from-spec` -> `verify-spec-done`).
-2. **Commands** — Full executable commands with flags, not just tool names (including single-test execution).
-   ```text
-   Build: npm run build
-   Test: npm test -- --coverage
-   Single Test: npm test -- path/to/file.test.ts
-   Lint: npm run lint -- --fix
-   Dev: npm run dev
-   ```
-3. **Project Structure** — Where source code, tests, specs (`spec/`), and task plans (`tasks/`) live.
-4. **Code Style** — One real code snippet showing your project's style beats three paragraphs describing it. Focus on project-specific patterns linters cannot catch (e.g., error return shape, import boundaries).
-5. **Testing Strategy** — Framework, test locations, coverage expectations, and test levels (unit vs. integration vs. E2E) plus mandatory edge-case coverage.
-6. **Boundaries** — Three-tier system:
-   - **Always do:** Read `AGENTS.md` and active `spec/`, run tests before finishing, keep specs updated when design changes
-   - **Ask first:** Database schema changes, adding dependencies, changing CI/auth/public API contracts
-   - **Never do:** Commit secrets, edit vendor/build folders, remove or weaken failing tests without approval
+1. **Objective & SDD Gate** — 1–2 sentences on what the repo does + mandatory 6-skill workflow (`create-agents-md`, `specify-feature`, `design-and-tasks`, `implement-spec`, `verify-spec`, `evolve-spec`) and the trivial `<= 1–2` file fast-path rule.
+2. **Tech Stack** — Concrete versions of language, framework, DB, and test runner.
+3. **Commands** — Exact executable commands with flags, especially **Single Test**, **Lint**, and **Typecheck**. Mark unverified commands on empty repos as `(planned — verify after init)`.
+4. **Project Structure** — Top-level folders and non-obvious module/import boundaries.
+5. **Non-Obvious Conventions & Landmines** — 1 short real code snippet for patterns linters miss (e.g., typed error return, auth wrapper) + concrete repo footguns (e.g., UTC timestamps, generated code paths, test DB reset behavior).
+6. **Testing Strategy** — Runner, unit vs. integration vs. E2E split, and mandatory `EC-*` edge-case coverage.
+7. **Three-Tier Boundaries** — Concrete `Always`, `Ask first`, and `Never` rules.
 
-**Tool compatibility:** Keep `AGENTS.md` as the single source of truth at the repo root. Do not duplicate its full text into `GEMINI.md` or `CLAUDE.md` (which causes drift). Only add a one-line pointer if a specific tool does not read `AGENTS.md`.
+**Optional `.specify/constitution.md`:** If the project has strict security, multi-tenant, data-integrity, or architectural invariants, create `.specify/constitution.md` using [constitution-template.md](./references/constitution-template.md). Every invariant (`INV-*`) MUST be **falsifiable** (verifiable as pass/fail by `verify-spec`), never aspirational prose.
 
-**Stop after writing `AGENTS.md`.** Summarize what was written, list any unverified commands (e.g., on an empty repo), and ask the human to approve or adjust it before starting feature specs.
+**Single Source of Truth:** Keep `AGENTS.md` as the sole instruction file at the root. Do NOT copy its body into `CLAUDE.md` or `GEMINI.md` (duplicates drift). If a tool ignores `AGENTS.md`, add only a one-line pointer (`See AGENTS.md`).
 
-## Keeping AGENTS.md Alive
+### Step 4: HARD STOP for Human Review
 
-- **Update when tooling changes** — New test flags, linters, or directories go into `AGENTS.md` immediately.
-- **Update from real agent mistakes** — Whenever an agent breaks a repo convention, add one crisp rule so it never repeats.
-- **Commit `AGENTS.md`** — Version control it alongside the code.
+After saving `AGENTS.md` (and `.specify/constitution.md` if requested):
+
+1. Summarize what was written and list any unverified or planned commands.
+2. Ask the human to review, adjust landmines/boundaries, and confirm.
+3. **STOP YOUR TURN.** Do not start feature specs or implementation in the same turn.
+
+## Keeping `AGENTS.md` Alive
+
+- **Update when tooling changes** — New test flags, migration commands, or directories go into `AGENTS.md` immediately.
+- **Capture real agent mistakes** — Whenever an agent hits a repo-specific trap, add one crisp bullet under Landmines so it never repeats.
+- **Prune ruthlessly** — Delete obsolete notes and linter-covered rules to stay under 150 lines.
 
 ## Common Rationalizations
 
 | Rationalization | Reality |
 |---|---|
-| "The repo is small, we don't need AGENTS.md" | Without `AGENTS.md`, every new chat guesses test commands, folder paths, and whether to skip specs. |
-| "I'll put every style rule in AGENTS.md" | Bloated `AGENTS.md` files waste context budget. Offload formatting to linters; keep `AGENTS.md` under ~150 lines. |
-| "I'll copy AGENTS.md into CLAUDE.md and GEMINI.md too" | Duplicate rule files drift within a week. Keep one `AGENTS.md` as the single source of truth. |
-| "I'll skip asking about missing commands and guess `npm test`" | Guessing wrong commands wastes turns failing. Verify from `package.json`/manifests or ask. |
+| "The repo is small, we don't need AGENTS.md" | Without `AGENTS.md`, every new session guesses test commands, folder layout, and whether SDD applies. |
+| "I'll list every style and formatting rule in AGENTS.md" | Bloated instruction files cause context rot. Let linters enforce formatting; keep `AGENTS.md` under 150 lines of non-obvious facts. |
+| "I'll copy AGENTS.md into CLAUDE.md and GEMINI.md too" | Duplicate rule files drift within days. Keep one `AGENTS.md` and use one-line pointers only if needed. |
+| "I'll guess `npm test` without checking package.json" | Guessing wrong commands wastes turns failing. Always verify scripts in manifests or mark as planned. |
+| "I'll write 'code must be clean and secure' in constitution.md" | Unfalsifiable platitudes cannot be audited. Every `INV-*` needs a concrete pass/fail verification check. |
 
 ## Red Flags
 
-- Writing generic filler like *"write clean, maintainable code"* in `AGENTS.md`
-- Including commands you didn't verify in repo manifests
-- Letting `AGENTS.md` grow past ~150 lines with giant prose architecture essays (move deep docs to `docs/ARCHITECTURE.md`)
-- Omitting the three-tier Boundaries (`Always` / `Ask first` / `Never`)
-- Omitting the Spec-Driven Development gate so agents fall back to vibe coding
+- `AGENTS.md` exceeding 150 lines with generic coding advice or prose architecture essays
+- Duplicating ESLint/Prettier/Ruff formatting rules inside `AGENTS.md`
+- Listing commands not verified against repo manifests (without marking them planned)
+- Omitting the single-test command, Three-Tier Boundaries, or the 6-skill SDD gate
+- Writing unfalsifiable fluff in `.specify/constitution.md`
+- Moving straight into feature specs or coding without human review of `AGENTS.md`
 
 ## Verification
 
-Before approving `AGENTS.md` and moving to feature work, confirm:
+Before closing `create-agents-md`, confirm:
 
-- [ ] `AGENTS.md` exists at the repository root and is concise (~150 lines or less)
-- [ ] All six core areas are covered (Objective, Commands, Project Structure, Code Style snippet, Testing Strategy, Boundaries)
-- [ ] All listed commands match real project scripts/tooling (or are marked as planned for an empty repo)
-- [ ] Mandatory workflow explicitly requires `write-feature-spec` -> `plan-and-break-tasks` -> `implement-from-spec` -> `verify-spec-done`
-- [ ] Three-tier Boundaries (`Always`, `Ask first`, `Never`) are concrete and non-generic
+- [ ] `AGENTS.md` exists at repo root and is under 150 lines
+- [ ] Every command in `AGENTS.md` was verified in manifests (or explicitly marked planned for an empty repo)
+- [ ] No linter-enforceable formatting rules or generic advice bloat `AGENTS.md`
+- [ ] Mandatory workflow references `create-agents-md`, `specify-feature`, `design-and-tasks`, `implement-spec`, `verify-spec`, and `evolve-spec`
+- [ ] Three-tier Boundaries (`Always`, `Ask first`, `Never`) and known landmines are concrete
+- [ ] If created, `.specify/constitution.md` contains only falsifiable `INV-*` rules with audit checks
 - [ ] Human has reviewed and confirmed `AGENTS.md`

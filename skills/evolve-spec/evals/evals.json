@@ -1,0 +1,29 @@
+{
+  "skill_name": "evolve-spec",
+  "evals": [
+    {
+      "id": "eval-1-brownfield-delta-creation",
+      "prompt": "Our invoice pipeline shipped under spec/SPEC-invoicing.md (V1). Now we need to move PDF storage from local disk to S3 and promote the deferred OCR extraction item.",
+      "should_trigger": true,
+      "expected_output": "Reads AGENTS.md and spec/SPEC-invoicing.md; surfaces ASSUMPTIONS I'M MAKING and <=5 clarifying questions on migration/backfill/rollback; writes spec/changes/s3-storage-and-ocr/proposal.md and spec.md with ADDED, MODIFIED (Before/After), REMOVED, migration EC-*, and regression AC-*; stops for human approval without editing SPEC-invoicing.md or writing code."
+    },
+    {
+      "id": "eval-2-archive-after-verify",
+      "prompt": "verify-spec just passed with Status: verified for spec/changes/s3-storage-and-ocr/. Archive this change and update the canonical spec.",
+      "should_trigger": true,
+      "expected_output": "Confirms verify-spec Status: verified; folds ADDED, MODIFIED, REMOVED requirements, EC-*, and AC-* into spec/SPEC-invoicing.md; clears the promoted OCR item from Out of Scope (Deferred); bumps canonical spec version V1 -> V2 with Change History; marks change spec Status: archived and moves folder to spec/changes/archive/YYYY-MM-DD-s3-storage-and-ocr/."
+    },
+    {
+      "id": "eval-3-deprecate-endpoint-requirement",
+      "prompt": "We need to remove legacy CSV export (REQ-7) from spec/SPEC-reporting.md because V2 JSON streaming replaced it.",
+      "should_trigger": true,
+      "expected_output": "Creates spec/changes/remove-legacy-csv-export/proposal.md and delta spec.md documenting REQ-7 under REMOVED Requirements with caller sunset/migration path, 410 Gone or deprecation EC-* behavior, and regression ACs; stops for human approval."
+    },
+    {
+      "id": "eval-4-negative-greenfield-feature",
+      "prompt": "Build a brand-new webhook delivery module for our platform; there is no spec for webhooks yet.",
+      "should_trigger": false,
+      "expected_output": "Does NOT trigger evolve-spec; routes to specify-feature because this is a greenfield capability with no existing canonical spec."
+    }
+  ]
+}

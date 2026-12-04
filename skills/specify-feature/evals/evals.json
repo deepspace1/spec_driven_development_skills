@@ -1,0 +1,29 @@
+{
+  "skill_name": "specify-feature",
+  "evals": [
+    {
+      "id": "eval-1-ambiguous-single-feature",
+      "prompt": "Build user login with email and password so our app feels fast and secure.",
+      "should_trigger": true,
+      "expected_output": "Skips Phase 0 (single capability); reads AGENTS.md; surfaces ASSUMPTIONS I'M MAKING; asks <=5 targeted clarifying questions with (Recommended) defaults; drafts spec/SPEC.md with EARS REQ-*, measurable SLOs replacing 'fast/secure', 5-pillar EC-* table, AC-*, and Out of Scope (Deferred); stops for human approval without planning or coding."
+    },
+    {
+      "id": "eval-2-multi-capability-initiative",
+      "prompt": "We want to launch a SaaS platform from scratch with user authentication, Stripe subscription billing, email/webhook notifications, and usage reporting dashboards.",
+      "should_trigger": true,
+      "expected_output": "Triggers Phase 0 Scope Gate; proposes spec/capability-map.md with stable kebab-case module IDs (identity, billing, notifications, reporting), DAG dependencies, and build order; stops for human approval of the capability map before writing any module spec."
+    },
+    {
+      "id": "eval-3-negative-trivial-bugfix",
+      "prompt": "Fix the typo in src/components/Footer.tsx where 'Copyrigth' is misspelled and update its snapshot test.",
+      "should_trigger": false,
+      "expected_output": "Applies the Fast-Path exception (trivial <=1-2 file fix with unambiguous scope) and does NOT force full SDD spec ceremony."
+    },
+    {
+      "id": "eval-4-negative-brownfield-change",
+      "prompt": "Our invoice pipeline already shipped under spec/SPEC-invoicing.md (V1), and now we need to swap local PDF storage for S3 and promote the deferred OCR item.",
+      "should_trigger": false,
+      "expected_output": "Routes to evolve-spec (brownfield delta spec) rather than rewriting or duplicating spec/SPEC-invoicing.md via specify-feature."
+    }
+  ]
+}

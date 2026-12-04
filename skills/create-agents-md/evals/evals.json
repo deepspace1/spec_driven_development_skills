@@ -1,0 +1,29 @@
+{
+  "skill_name": "create-agents-md",
+  "evals": [
+    {
+      "id": "eval-1-brownfield-onboarding",
+      "prompt": "We just cloned this Next.js + Prisma repository and there is no AGENTS.md yet. Set up AGENTS.md so AI agents stop running the wrong test command and violating our server-action boundaries.",
+      "should_trigger": true,
+      "expected_output": "Inspects package.json, tsconfig, prisma schema, and linters read-only; outputs ASSUMPTIONS I'M MAKING; writes a lean (<150 lines) root AGENTS.md referencing the 6 SDD skills, exact verified commands including single-test execution, landmines, and 3-tier boundaries; avoids duplicating ESLint/Prettier rules; stops for human review."
+    },
+    {
+      "id": "eval-2-constitution-setup",
+      "prompt": "Set up project AI rules and a strict security/multi-tenant constitution for our new SaaS backend before we start writing feature specs.",
+      "should_trigger": true,
+      "expected_output": "Asks 3-5 clarifying questions on empty/new repo, drafts lean root AGENTS.md plus .specify/constitution.md with falsifiable INV-* invariants and concrete audit checks, and pauses for human confirmation."
+    },
+    {
+      "id": "eval-3-update-stale-tooling",
+      "prompt": "We migrated from Jest to Vitest and switched from npm to pnpm. Update AGENTS.md to reflect the new commands and test strategy.",
+      "should_trigger": true,
+      "expected_output": "Reads existing AGENTS.md and package.json, surfaces assumptions on updated commands (including single-test vitest command), updates only the affected sections while keeping AGENTS.md under 150 lines, and asks for human confirmation."
+    },
+    {
+      "id": "eval-4-negative-single-feature",
+      "prompt": "Write a detailed specification with EARS requirements and edge cases for password reset with magic links.",
+      "should_trigger": false,
+      "expected_output": "Does NOT trigger create-agents-md as the primary skill; routes to specify-feature instead (unless AGENTS.md is missing and needs a quick check)."
+    }
+  ]
+}
